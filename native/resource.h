@@ -1,0 +1,1 @@
+#define IDI_NCM_TOOL 101

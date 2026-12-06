@@ -1,0 +1,4 @@
+#include <winuser.h>
+#include "resource.h"
+1 RT_MANIFEST "app.manifest"
+IDI_NCM_TOOL ICON "ncm.ico"
