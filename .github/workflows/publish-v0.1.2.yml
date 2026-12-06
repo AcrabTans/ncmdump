@@ -1,0 +1,30 @@
+name: Publish v0.1.2
+on:
+  push:
+    branches: [release/v0.1.2]
+    paths: ['.github/workflows/publish-v0.1.2.yml']
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify and publish the Windows x64 packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/3ddb516035dbb6cab34288e38be299791ad6093e" --jq '.content' | base64 --decode > 'NcmToMp3-0.1.2-windows-x64.zip'
+          printf '%s  %s\n' '5e558aba02375c68ad99a54dd0b95bfd306003103f1aac23b4872f78c5f086d7' 'NcmToMp3-0.1.2-windows-x64.zip' | sha256sum --check
+          unzip -p 'NcmToMp3-0.1.2-windows-x64.zip' 'NcmToMp3-0.1.2.exe' > 'NcmToMp3-0.1.2.exe'
+          printf '%s  %s\n' '11ae44630060704bfcc3cf16dcffc070a36e78dfea0b9b35cb9ef9c135737859' 'NcmToMp3-0.1.2.exe' | sha256sum --check
+          cat > release-notes.md <<'NOTES'
+          首个公开版本，适用于 Windows 10 和 11（x64）。
+
+          - 支持拖拽、文件夹扫描和批量转换，识别曲名、艺人和音频参数。
+          - 内封 MP3 直接提取。内封 FLAC 可转为 192、256 或 320 kbps 的 MP3。
+          - ZIP 包含程序和使用说明。也可以下载单文件 EXE。
+          NOTES
+          gh release create v0.1.2 'NcmToMp3-0.1.2.exe' 'NcmToMp3-0.1.2-windows-x64.zip' --repo "$GITHUB_REPOSITORY" --target 'cfaadeba9ccb572b96b8d898d20be3e880b79c24' --title 'NCM 转 MP3 v0.1.2' --notes-file release-notes.md
+          gh release view v0.1.2 --repo "$GITHUB_REPOSITORY" --json url,tagName,assets
